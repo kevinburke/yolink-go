@@ -23,7 +23,7 @@ if [[ -z "${BUILDKITE_CI_ENV_READY:-}" ]]; then
   export TZ="${TZ:-UTC}"
   export GOTOOLCHAIN="${GOTOOLCHAIN:-local}"
   export DIFFER_VERSION="${DIFFER_VERSION:-v1.4.0}"
-  export STATICCHECK_VERSION="${STATICCHECK_VERSION:-v0.8.1}"
+  export STATICCHECK_VERSION="${STATICCHECK_VERSION:-v0.8.2}"
 
   readonly DEFAULT_CI_CACHE_ROOT="${XDG_CACHE_HOME:-${HOME}/.cache}/yolink-go-buildkite"
   export BUILDKITE_CI_CACHE_ROOT="${BUILDKITE_CI_CACHE_ROOT:-${DEFAULT_CI_CACHE_ROOT}}"
@@ -56,7 +56,9 @@ install_tool() {
   local binary="$1"
   local pkg="$2"
   local version="$3"
-  local stamp_file="${TOOL_STAMP_DIR}/${binary}-${version}"
+  # Keyed on the Go version too: a tool built by an older Go may not be able to
+  # read the export data of a newer one, so a Go upgrade must reinstall it.
+  local stamp_file="${TOOL_STAMP_DIR}/${binary}-${version}-${GO_VERSION}"
 
   if [[ -x "${GOBIN}/${binary}" && -f "${stamp_file}" ]]; then
     return
